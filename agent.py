@@ -170,14 +170,15 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
 
 def format_message(picks: list, now_local: datetime) -> str:
     slot_label = now_local.strftime("%H:%M")
+    today_label = now_local.strftime("%d.%m.%Y")
     if not picks:
         return (
-            f"VITUIKSMÄN -BETHELPER ({today_str} klo {slot_label})\n"
+            f"VITUIKSMÄN -BETHELPER ({today_label} klo {slot_label})\n"
             f"Tälle erälle ei löytynyt uusia ehtojen mukaisia ETA-matseja."
         )
 
     lines = [
-        f"VITUIKSMÄN -BETHELPER ({now_local.strftime('%d.%m.%Y')} klo {slot_label})",
+        f"VITUIKSMÄN -BETHELPER ({today_label} klo {slot_label})",
         f"Päivän erä – {len(picks)} uutta matsia (ETA verovapaa):",
         ""
     ]
