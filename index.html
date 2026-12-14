@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VITUIKSMÄN -BETHELPER | Verovapaa ETA-apuri</title>
+  <style>
+    :root {
+      --bg-dark: #141114;
+      --bg-panel: #1e191e;
+      --bg-card: #272027;
+      --bg-input: #171317;
+      --accent-red: #e6222d;
+      --accent-red-hover: #ff333f;
+      --accent-yellow: #ffd000;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --text-main: #ffffff;
+      --text-muted: #b5aeb6;
+      --border: #3a303a;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #2e1418 0%, var(--bg-dark) 48%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #b9131c 0%, #e6222d 62%, #d49b00 100%);
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border: 2px solid rgba(255, 208, 0, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-title span {
+      color: var(--accent-yellow);
+    }
+
+    .brand-sub {
+      font-size: 0.88rem;
+      color: #fff6d6;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(20, 17, 20, 0.78);
+      color: var(--accent-yellow);
+      border: 1px solid rgba(255, 208, 0, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      border-color: var(--accent-yellow);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-yellow);
+      color: #141114;
+      border-color: var(--accent-yellow);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      color: var(--accent-yellow);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    input, select {
+      background: var(--bg-input);
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-yellow);
+    }
+
+    .btn {
+      background: var(--accent-red);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { background: var(--accent-red-hover); }
+
+    .btn-yellow {
+      background: var(--accent-yellow);
+      color: #141114;
+    }
+
+    .btn-yellow:hover { background: #ffe047; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-ghost:hover {
+      color: #fff;
+      border-color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .status-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #171317;
+      border-left: 4px solid var(--accent-yellow);
+      font-size: 0.88rem;
+      color: #f3eff4;
+    }
+
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .pick-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-yellow);
+      border-radius: 11px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pick-league {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-yellow);
+      font-weight: 800;
+    }
+
+    .pick-match {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .pick-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pick-sel {
+      background: #171317;
+      border: 1px solid #443844;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.9rem;
+    }
+
+    .pick-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      background: #171317;
+      padding: 9px;
+      border-radius: 8px;
+    }
+
+    .metric-val {
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--accent-yellow);
+    }
+
+    .metric-val.pos { color: var(--accent-green); }
+
+    .metric-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kpi-num {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--accent-yellow);
+    }
+
+    .kpi-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      background: #171317;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--accent-yellow);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .badge-win { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .badge-loss { background: rgba(230, 34, 45, 0.22); color: #ff6b72; }
+    .badge-open { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .guide-list {
+      padding-left: 18px;
+      color: #e6e0e7;
+    }
+
+    .guide-list li { margin-bottom: 8px; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .brand-title { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand-title">VITUIKSMÄN <span>-BETHELPER</span></div>
+        <div class="brand-sub">Valmiit ETA-pelit &amp; panokset suoraan käteen — 100 % verovapaa ETA-rajaus</div>
+      </div>
+      <div class="pill-group">
+        <div class="pill">ETA VEROVAPAA</div>
+        <div class="pill">EI 1XBET / EI PÖRSSEJÄ</div>
+        <div class="pill" id="quotaBadge">API-krediitit: valmiina</div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="picksTab">Päivän ETA-pelit</button>
+      <button class="tab-btn" data-tab="calcTab">EV &amp; Panoslaskuri</button>
+      <button class="tab-btn" data-tab="trackerTab">Vetoträkkeri &amp; Kassa</button>
+      <button class="tab-btn" data-tab="etaTab">ETA-opas &amp; Asetukset</button>
+    </div>
+
+    <!-- VÄLILEHTI 1: PÄIVÄN ETA-PELIT -->
+    <section id="picksTab" class="tab-panel active">
+      <div class="card">
+        <h2>
+          <span>Päivän valmiit pelit (ETA-bookkerit)</span>
+          <span id="todayLabel" style="font-size:0.85rem;color:#b5aeb6;"></span>
+        </h2>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="bankrollInput">Kassa (€)</label>
+            <input type="number" id="bankrollInput" value="500" min="10" step="10" />
+          </div>
+          <div class="field">
+            <label for="kellyMultInput">Panoskerroin (0.25 = ¼ Kelly)</label>
+            <input type="number" id="kellyMultInput" value="0.25" min="0.05" max="1" step="0.05" />
+          </div>
+          <div class="field">
+            <label for="minProbInput">Min. todennäköisyys (%)</label>
+            <input type="number" id="minProbInput" value="40" min="1" max="99" step="1" />
+          </div>
+          <div class="field">
+            <label for="minEdgeInput">Min. etu / edge (%)</label>
+            <input type="number" id="minEdgeInput" value="0.5" min="-10" max="50" step="0.5" />
+          </div>
+          <div class="field">
+            <label for="pickCountInput">Näytettävät pelit</label>
+            <select id="pickCountInput">
+              <option value="3" selected>3 peliä (erä)</option>
+              <option value="6">6 peliä</option>
+              <option value="10">10 peliä</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-yellow" id="fetchOddsBtn">Hae päivän ETA-pelit</button>
+          <button class="btn btn-ghost" id="demoPicksBtn">Lataa esimerkkilaput</button>
+        </div>
+
+        <div class="status-bar" id="picksStatus">
+          Paina <strong>Hae päivän ETA-pelit</strong> hakeaksesi tämän päivän kohteet The Odds API:sta suodatettuna vain verovapaisiin ETA-bookkereihin.
+        </div>
+
+        <div class="picks-grid" id="picksGrid"></div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 2: EV & PANOSLASKURI -->
+    <section id="calcTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>EV &amp; Kelly-panoslaskuri</h2>
+          <div class="field-grid">
+            <div class="field">
+              <label for="calcOdds">Kerroin (desimaali)</label>
+              <input type="number" id="calcOdds" value="2.10" min="1.01" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="calcProb">Arvioitu todennäköisyys (%)</label>
+              <input type="number" id="calcProb" value="52" min="1" max="99" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="calcBankroll">Kassa (€)</label>
+              <input type="number" id="calcBankroll" value="500" min="1" step="10" />
+            </div>
+            <div class="field">
+              <label for="calcFraction">Kelly-kerroin</label>
+              <input type="number" id="calcFraction" value="0.25" min="0.05" max="1" step="0.05" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" id="calcBtn">Laske tulos</button>
+            <button class="btn btn-yellow" id="addCalcToTrackerBtn">Lisää vetoon träkkeriin</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Laskelman tulos</h2>
+          <div class="kpi-strip">
+            <div class="kpi">
+              <div class="kpi-num" id="resEv">+9.2 %</div>
+              <div class="kpi-lbl">Odotusarvo (EV)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="resStake">21.82 €</div>
+              <div class="kpi-lbl">Suositeltu panos</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-num" id="resFair">1.92</div>
+              <div class="kpi-lbl">Rajakerroin</div>
+            </div>
+          </div>
+          <p style="color:#b5aeb6;font-size:0.88rem;" id="resSummary">
+            Positiivinen EV tarkoittaa matemaattista etua pitkässä juoksussa. Panos on rajattu enintään 5 %:iin kassasta.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 3: VETOTRÄKKERI & KASSA -->
+    <section id="trackerTab" class="tab-panel">
+      <div class="card">
+        <h2>Vetoträkkeri &amp; Kassakäyrä</h2>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="kpi-num" id="trkBetsCount">0</div>
+            <div class="kpi-lbl">Ratkaistuja vetoja</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="trkWinRate">0.0 %</div>
+            <div class="kpi-lbl">Osumaprosentti</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="trkProfit">0.00 €</div>
+            <div class="kpi-lbl">Nettotulos</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="trkRoi">0.0 %</div>
+            <div class="kpi-lbl">ROI</div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="equitySvg" viewBox="0 0 800 180" width="100%" height="180" role="img" aria-label="Kassakäyrä"></svg>
+        </div>
+
+        <div class="btn-row" style="margin-top:0;margin-bottom:12px;">
+          <button class="btn btn-ghost" id="clearBetsBtn">Tyhjennä vetohistoria</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kohde &amp; Valinta</th>
+                <th>Bookkeri</th>
+                <th>Kerroin</th>
+                <th>Panos</th>
+                <th>Tila</th>
+                <th>Tulos</th>
+                <th>Toiminnot</th>
+              </tr>
+            </thead>
+            <tbody id="betsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 4: ETA-OPAS & ASETUKSET -->
+    <section id="etaTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>API- ja ETA-asetukset</h2>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="apiKeyInput">The Odds API -avain</label>
+            <input type="text" id="apiKeyInput" value="3bd0f0f6637d2e777be368822d8ad0c9" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-yellow" id="saveSettingsBtn">Tallenna asetukset</button>
+          </div>
+          <div class="status-bar" id="settingsStatus">
+            Käytössä on verovapaa ETA-suodatin. 1xBet, vedonlyöntipörssit ja ETA:n ulkopuoliset toimijat on estetty.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>ETA-verovapaus &amp; rajaukset</h2>
+          <ul class="guide-list">
+            <li><strong>Sallitut ETA-toimijat:</strong> Coolbet, Unibet, Betsson, NordicBet, Betsafe, LeoVegas, Marathonbet, Epicbet, PAF, Veikkaus, Rizk, Guts ja muut ETA-lisensoidut toimijat.</li>
+            <li><strong>Estetyt toimijat:</strong> 1xBet ja muut ETA:n ulkopuoliset bookkerit sekä vedonlyöntipörssit (esim. Betfair Exchange, Smarkets, Matchbook) on suodatettu pois.</li>
+            <li><strong>Panostus:</strong> Panokset lasketaan osakassasta (oletuksena 0,25 × Kelly ja max 5 % / veto) ilman omaa vedonlyöntisäätöä.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vituiksman_bethelper_v1";
+    const DEFAULT_API_KEY = "3bd0f0f6637d2e777be368822d8ad0c9";
+
+    const BLOCKED_KEYS = [
+      "1xbet", "1x_bet", "1xbit", "melbet", "22bet", "mostbet", "parimatch",
+      "betwinner", "stake", "bovada", "draftkings", "fanduel", "betmgm",
+      "caesars", "pointsbet", "espnbet", "sportsbet", "tab", "neds",
+      "betfair_ex", "smarkets", "matchbook", "betdaq", "exchange"
+    ];
+
+    const ALLOWED_ETA_KEYWORDS = [
+      "coolbet", "unibet", "betsson", "nordicbet", "betsafe", "leovegas",
+      "marathonbet", "epicbet", "mrgreen", "mr_green", "paf", "veikkaus",
+      "williamhill_eu", "expekt", "rizk", "guts", "kambi"
+    ];
+
+    const DEMO_PICKS = [
+      {
+        id: "demo-1",
+        league: "Jääkiekko / Liiga",
+        match: "Tappara - Ilves",
+        commenceTime: new Date(Date.now() + 3600 * 1000 * 4).toISOString(),
+        selection: "Tappara voittaa",
+        bookmaker: "Coolbet (ETA)",
+        odds: 2.05,
+        prob: 52.4,
+        edge: 7.4
+      },
+      {
+        id: "demo-2",
+        league: "Jalkapallo / Valioliiga",
+        match: "Arsenal - Newcastle",
+        commenceTime: new Date(Date.now() + 3600 * 1000 * 6).toISOString(),
+        selection: "Arsenal voittaa",
+        bookmaker: "Unibet (ETA)",
+        odds: 1.72,
+        prob: 60.5,
+        edge: 4.1
+      },
+      {
+        id: "demo-3",
+        league: "Koripallo / Euroliiga",
+        match: "Panathinaikos - Fenerbahce",
+        commenceTime: new Date(Date.now() + 3600 * 1000 * 8).toISOString(),
+        selection: "Panathinaikos voittaa",
+        bookmaker: "NordicBet (ETA)",
+        odds: 1.88,
+        prob: 55.2,
+        edge: 3.8
+      }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            apiKey: parsed.apiKey || DEFAULT_API_KEY,
+            bankroll: Number(parsed.bankroll) || 500,
+            kellyMult: Number(parsed.kellyMult) || 0.25,
+            minProb: Number(parsed.minProb) || 40,
+            minEdge: Number(parsed.minEdge) || 0.5,
+            bets: Array.isArray(parsed.bets) ? parsed.bets : []
+          };
+        }
+      } catch (_) {}
+      return {
+        apiKey: DEFAULT_API_KEY,
+        bankroll: 500,
+        kellyMult: 0.25,
+        minProb: 40,
+        minEdge: 0.5,
+        bets: []
+      };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function isAllowedEtaBookmaker(bm) {
+      const k = (bm.key || "").toLowerCase();
+      const t = (bm.title || "").toLowerCase();
+      if (BLOCKED_KEYS.some(b => k.includes(b) || t.includes(b))) return false;
+      return ALLOWED_ETA_KEYWORDS.some(a => k.includes(a) || t.includes(a));
+    }
+
+    function calcKellyStake(odds, probPct, bankroll, mult) {
+      const p = probPct / 100;
+      const b = odds - 1;
+      if (b <= 0 || p <= 0 || p >= 1) return 0;
+      const f = (b * p - (1 - p)) / b;
+      if (f <= 0) return 0;
+      const raw = bankroll * f * mult;
+      const cap = bankroll * 0.05;
+      return Math.max(1, Number(Math.min(raw, cap).toFixed(2)));
+    }
+
+    function isSameLocalDay(isoStr) {
+      if (!isoStr) return false;
+      const d = new Date(isoStr);
+      const now = new Date();
+      return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+      );
+    }
+
+    function renderPicks(picks) {
+      const grid = document.getElementById("picksGrid");
+      const bankroll = Number(document.getElementById("bankrollInput").value) || state.bankroll;
+      const mult = Number(document.getElementById("kellyMultInput").value) || state.kellyMult;
+
+      if (!picks || !picks.length) {
+        grid.innerHTML = `<div class="card"><p style="color:#b5aeb6;">Ei hakutuloksia näillä suodattimilla. Kokeile laske min. todennäköisyyttä tai min. etua.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = picks.map((p, idx) => {
+        const stake = calcKellyStake(p.odds, p.prob, bankroll, mult);
+        const timeStr = p.commenceTime
+          ? new Date(p.commenceTime).toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" })
+          : "Tänään";
+        return `
+          <div class="pick-card">
+            <div>
+              <div class="pick-league">${escapeHtml(p.league)}</div>
+              <div class="pick-match">${escapeHtml(p.match)}</div>
+              <div class="pick-time">Tänään klo ${timeStr} • ${escapeHtml(p.bookmaker)}</div>
+              <div class="pick-sel" style="margin-top:10px;">
+                <strong>Valinta:</strong> ${escapeHtml(p.selection)} @ <strong>${Number(p.odds).toFixed(2)}</strong>
+              </div>
+            </div>
+            <div>
+              <div class="pick-metrics">
+                <div>
+                  <div class="metric-val">${Number(p.prob).toFixed(1)} %</div>
+                  <div class="metric-lbl">Todnäk</div>
+                </div>
+                <div>
+                  <div class="metric-val pos">+${Number(p.edge).toFixed(1)} %</div>
+                  <div class="metric-lbl">Etu (EV)</div>
+                </div>
+                <div>
+                  <div class="metric-val">${stake.toFixed(2)} €</div>
+                  <div class="metric-lbl">Panos</div>
+                </div>
+              </div>
+              <div class="btn-row" style="margin-top:10px;">
+                <button class="btn btn-yellow" style="width:100%;" onclick="logPick(${idx})">Kirjaa veto (${stake.toFixed(2)} €)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    let currentPicks = [];
+
+    window.logPick = function(index) {
+      const p = currentPicks[index];
+      if (!p) return;
+      const bankroll = Number(document.getElementById("bankrollInput").value) || state.bankroll;
+      const mult = Number(document.getElementById("kellyMultInput").value) || state.kellyMult;
+      const stake = calcKellyStake(p.odds, p.prob, bankroll, mult);
+
+      state.bets.unshift({
+        id: Date.now() + "-" + index,
+        title: `${p.match} — ${p.selection}`,
+        bookmaker: p.bookmaker,
+        odds: Number(p.odds),
+        stake: stake,
+        status: "OPEN",
+        profit: 0
+      });
+      saveState();
+      renderTracker();
+      switchTab("trackerTab");
+    };
+
+    async function fetchLiveEtaPicks() {
+      const key = (document.getElementById("apiKeyInput").value || state.apiKey || "").trim();
+      const minProb = Number(document.getElementById("minProbInput").value) || 40;
+      const minEdge = Number(document.getElementById("minEdgeInput").value) || 0.5;
+      const limit = Number(document.getElementById("pickCountInput").value) || 3;
+      const statusEl = document.getElementById("picksStatus");
+
+      if (!key) {
+        statusEl.textContent = "Syötä The Odds API -avain ETA-opas & Asetukset -välilehdelle.";
+        return;
+      }
+
+      statusEl.textContent = "Haetaan tämän päivän ETA-kohteita...";
+      try {
+        const url = `https://api.the-odds-api.com/v4/sports/upcoming/odds/?regions=eu&markets=h2h&oddsFormat=decimal&apiKey=${encodeURIComponent(key)}`;
+        const resp = await fetch(url);
+        const rem = resp.headers.get("x-requests-remaining");
+        if (rem !== null) {
+          document.getElementById("quotaBadge").textContent = `Krediittejä jäljellä: ${rem}`;
+        }
+        if (!resp.ok) {
+          throw new Error(`API-vastaus ${resp.status}`);
+        }
+        const events = await resp.json();
+        const todayEvents = events.filter(ev => isSameLocalDay(ev.commence_time));
+        const pool = todayEvents.length ? todayEvents : events;
+
+        const candidates = [];
+        for (const ev of pool) {
+          const etaBms = (ev.bookmakers || []).filter(isAllowedEtaBookmaker);
+          if (!etaBms.length) continue;
+
+          const byOutcome = {};
+          const bestByOutcome = {};
+          for (const bm of etaBms) {
+            for (const mkt of (bm.markets || [])) {
+              if (mkt.key !== "h2h") continue;
+              for (const out of (mkt.outcomes || [])) {
+                const price = Number(out.price) || 0;
+                if (!out.name || price <= 1.05 || price > 5.0) continue;
+                byOutcome[out.name] = byOutcome[out.name] || [];
+                byOutcome[out.name].push(price);
+                if (!bestByOutcome[out.name] || price > bestByOutcome[out.name].price) {
+                  bestByOutcome[out.name] = { price, bookmaker: `${bm.title} (ETA)` };
+                }
+              }
+            }
+          }
+
+          const names = Object.keys(byOutcome);
+          if (names.length < 2) continue;
+
+          const imp = {};
+          let totalImp = 0;
+          for (const n of names) {
+            const arr = byOutcome[n].slice().sort((a, b) => a - b);
+            const mid = arr[Math.floor(arr.length / 2)];
+            imp[n] = 1 / mid;
+            totalImp += imp[n];
+          }
+
+          for (const n of names) {
+            const prob = Number(((imp[n] / totalImp) * 100).toFixed(1));
+            const offer = bestByOutcome[n];
+            const edge = Number((((prob / 100) * offer.price - 1) * 100).toFixed(1));
+            if (prob >= minProb && edge >= minEdge) {
+              candidates.push({
+                id: `${ev.id}-${n}`,
+                league: ev.sport_title || ev.sport_key || "Urheilu",
+                match: `${ev.away_team || "Vieras"} - ${ev.home_team || "Koti"}`,
+                commenceTime: ev.commence_time,
+                selection: `${n} voittaa`,
+                bookmaker: offer.bookmaker,
+                odds: offer.price,
+                prob,
+                edge
+              });
+            }
+          }
+        }
+
+        candidates.sort((a, b) => b.edge - a.edge);
+        currentPicks = candidates.slice(0, limit);
+        renderPicks(currentPicks);
+
+        const scopeText = todayEvents.length ? "tämän päivän peleistä" : "tulevista peleistä (tänään ei avoimia pelejä)";
+        statusEl.innerHTML = `Löytyi <strong>${currentPicks.length}</strong> ETA-kohdetta (${scopeText}). Suodatettu vain verovapaisiin ETA-toimijoihin.`;
+      } catch (err) {
+        statusEl.innerHTML = `Live-haku ei onnistunut (${escapeHtml(err.message)}). Voit silti käyttää <strong>Lataa esimerkkilaput</strong> -painiketta tai panoslaskuria.`;
+      }
+    }
+
+    function updateCalc() {
+      const odds = Number(document.getElementById("calcOdds").value) || 2.0;
+      const prob = Number(document.getElementById("calcProb").value) || 50;
+      const bankroll = Number(document.getElementById("calcBankroll").value) || 500;
+      const frac = Number(document.getElementById("calcFraction").value) || 0.25;
+
+      const evPct = ((prob / 100) * odds - 1) * 100;
+      const fairOdds = prob > 0 ? 100 / prob : 0;
+      const stake = calcKellyStake(odds, prob, bankroll, frac);
+
+      const evEl = document.getElementById("resEv");
+      evEl.textContent = `${evPct >= 0 ? "+" : ""}${evPct.toFixed(1)} %`;
+      evEl.style.color = evPct >= 0 ? "var(--accent-green)" : "#ff6b72";
+
+      document.getElementById("resStake").textContent = `${stake.toFixed(2)} €`;
+      document.getElementById("resFair").textContent = fairOdds.toFixed(2);
+      document.getElementById("resSummary").textContent =
+        evPct >= 0
+          ? `Positiivinen odotusarvo (+${evPct.toFixed(1)} %). Kertoimen tulisi olla vähintään ${fairOdds.toFixed(2)}, jotta veto on plussalla.`
+          : `Negatiivinen odotusarvo (${evPct.toFixed(1)} %). Tällä kertoimella ja todennäköisyydellä veto ei ole ylikerroin.`;
+    }
+
+    window.settleBet = function(id, outcome) {
+      const bet = state.bets.find(b => b.id === id);
+      if (!bet) return;
+      bet.status = outcome;
+      if (outcome === "WIN") {
+        bet.profit = Number(((bet.odds - 1) * bet.stake).toFixed(2));
+      } else if (outcome === "LOSS") {
+        bet.profit = Number((-bet.stake).toFixed(2));
+      } else {
+        bet.profit = 0;
+      }
+      saveState();
+      renderTracker();
+    };
+
+    window.deleteBet = function(id) {
+      state.bets = state.bets.filter(b => b.id !== id);
+      saveState();
+      renderTracker();
+    };
+
+    function renderTracker() {
+      const settled = state.bets.filter(b => b.status === "WIN" || b.status === "LOSS");
+      const wins = settled.filter(b => b.status === "WIN").length;
+      const totalProfit = settled.reduce((acc, b) => acc + Number(b.profit || 0), 0);
+      const totalStaked = settled.reduce((acc, b) => acc + Number(b.stake || 0), 0);
+      const winRate = settled.length ? (wins / settled.length) * 100 : 0;
+      const roi = totalStaked > 0 ? (totalProfit / totalStaked) * 100 : 0;
+
+      document.getElementById("trkBetsCount").textContent = String(settled.length);
+      document.getElementById("trkWinRate").textContent = `${winRate.toFixed(1)} %`;
+      const profEl = document.getElementById("trkProfit");
+      profEl.textContent = `${totalProfit >= 0 ? "+" : ""}${totalProfit.toFixed(2)} €`;
+      profEl.style.color = totalProfit >= 0 ? "var(--accent-green)" : "#ff6b72";
+      document.getElementById("trkRoi").textContent = `${roi >= 0 ? "+" : ""}${roi.toFixed(1)} %`;
+
+      const tbody = document.getElementById("betsTableBody");
+      if (!state.bets.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#b5aeb6;">Ei kirjattuja vetoja vielä. Kirjaa veto Päivän ETA-pelit -välilehdeltä tai laskurista.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.bets.map(b => {
+          const badgeClass = b.status === "WIN" ? "badge-win" : b.status === "LOSS" ? "badge-loss" : "badge-open";
+          const statusLabel = b.status === "WIN" ? "Osui" : b.status === "LOSS" ? "Huti" : "Avoin";
+          return `
+            <tr>
+              <td><strong>${escapeHtml(b.title)}</strong></td>
+              <td>${escapeHtml(b.bookmaker)}</td>
+              <td>${Number(b.odds).toFixed(2)}</td>
+              <td>${Number(b.stake).toFixed(2)} €</td>
+              <td><span class="badge ${badgeClass}">${statusLabel}</span></td>
+              <td style="font-weight:700;color:${b.profit >= 0 ? "#4ade80" : "#ff6b72"}">${b.profit >= 0 ? "+" : ""}${Number(b.profit).toFixed(2)} €</td>
+              <td>
+                <button class="btn btn-ghost" onclick="settleBet('${b.id}', 'WIN')">Osui</button>
+                <button class="btn btn-ghost" onclick="settleBet('${b.id}', 'LOSS')">Huti</button>
+                <button class="btn btn-ghost" onclick="deleteBet('${b.id}')">Poista</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      renderEquityCurve(settled);
+    }
+
+    function renderEquityCurve(settled) {
+      const svg = document.getElementById("equitySvg");
+      const pts = [0];
+      let sum = 0;
+      for (let i = settled.length - 1; i >= 0; i--) {
+        sum += Number(settled[i].profit || 0);
+        pts.push(Number(sum.toFixed(2)));
+      }
+      if (pts.length === 1) pts.push(0);
+
+      const w = 800, h = 180, pad = 24;
+      const minV = Math.min(...pts, -10);
+      const maxV = Math.max(...pts, 10);
+      const span = Math.max(1, maxV - minV);
+
+      const coords = pts.map((v, idx) => {
+        const x = pad + (idx / Math.max(1, pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - minV) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const zeroY = h - pad - ((0 - minV) / span) * (h - pad * 2);
+
+      svg.innerHTML = `
+        <line x1="${pad}" y1="${zeroY.toFixed(1)}" x2="${w - pad}" y2="${zeroY.toFixed(1)}" stroke="#4a3e4a" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="#ffd000" stroke-width="3" points="${coords.join(" ")}" />
+        <text x="${pad}" y="16" fill="#b5aeb6" font-size="12">Kassan kumulatiivinen tulos (€)</text>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === tabId);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("fetchOddsBtn").addEventListener("click", fetchLiveEtaPicks);
+    document.getElementById("demoPicksBtn").addEventListener("click", () => {
+      currentPicks = DEMO_PICKS.slice();
+      renderPicks(currentPicks);
+      document.getElementById("picksStatus").innerHTML = "Ladattiin <strong>3 esimerkkilappua</strong> ETA-bookkereilta. Voit kirjata ne suoraan vetoträkkeriin.";
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", updateCalc);
+    document.getElementById("addCalcToTrackerBtn").addEventListener("click", () => {
+      const odds = Number(document.getElementById("calcOdds").value) || 2.0;
+      const prob = Number(document.getElementById("calcProb").value) || 50;
+      const bankroll = Number(document.getElementById("calcBankroll").value) || 500;
+      const frac = Number(document.getElementById("calcFraction").value) || 0.25;
+      const stake = calcKellyStake(odds, prob, bankroll, frac);
+      state.bets.unshift({
+        id: String(Date.now()),
+        title: `Laskurin kohde (${prob} %)`,
+        bookmaker: "ETA-bookkeri",
+        odds,
+        stake,
+        status: "OPEN",
+        profit: 0
+      });
+      saveState();
+      renderTracker();
+      switchTab("trackerTab");
+    });
+
+    document.getElementById("clearBetsBtn").addEventListener("click", () => {
+      state.bets = [];
+      saveState();
+      renderTracker();
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+      state.apiKey = (document.getElementById("apiKeyInput").value || DEFAULT_API_KEY).trim();
+      state.bankroll = Number(document.getElementById("bankrollInput").value) || 500;
+      state.kellyMult = Number(document.getElementById("kellyMultInput").value) || 0.25;
+      state.minProb = Number(document.getElementById("minProbInput").value) || 40;
+      state.minEdge = Number(document.getElementById("minEdgeInput").value) || 0.5;
+      saveState();
+      document.getElementById("settingsStatus").textContent = "Asetukset tallennettu paikallisesti selaimeen.";
+    });
+
+    // Alustus
+    document.getElementById("apiKeyInput").value = state.apiKey;
+    document.getElementById("bankrollInput").value = state.bankroll;
+    document.getElementById("kellyMultInput").value = state.kellyMult;
+    document.getElementById("minProbInput").value = state.minProb;
+    document.getElementById("minEdgeInput").value = state.minEdge;
+    document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("fi-FI", {
+      weekday: "short", day: "numeric", month: "numeric", year: "numeric"
+    });
+
+    updateCalc();
+    renderTracker();
+    currentPicks = DEMO_PICKS.slice();
+    renderPicks(currentPicks);
+  </script>
+</body>
+</html>
