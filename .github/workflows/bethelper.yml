@@ -1,0 +1,39 @@
+name: VITUIKSMAN -BETHELPER Daily Agent
+
+on:
+  schedule:
+    # Suomen talviaika (UTC+2): 10:00, 12:00, 18:00 ja 20:00 EET = 08:00, 10:00, 16:00 ja 18:00 UTC
+    - cron: "0 8,10,16,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run betting agent
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BET_BANKROLL: "500.0"
+          BET_RISK_MULTIPLIER: "0.25"
+        run: python agent.py
+
+      - name: Save daily sent event IDs
+        run: |
+          git config user.name "bethelper-bot"
+          git config user.email "bethelper-bot@users.noreply.github.com"
+          git add agent_daily_state.json || true
+          git commit -m "Update daily sent picks" || exit 0
+          git push
