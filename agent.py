@@ -10,26 +10,21 @@ TZ = ZoneInfo("Europe/Helsinki")
 API_KEY = os.environ.get("ODDS_API_KEY", "3bd0f0f6637d2e777be368822d8ad0c9")
 BANKROLL = float(os.environ.get("BET_BANKROLL", "500.0"))
 RISK_MULTIPLIER = float(os.environ.get("BET_RISK_MULTIPLIER", "0.25"))
+MIN_ODDS = float(os.environ.get("BET_MIN_ODDS", "1.50"))
+MAX_ODDS = float(os.environ.get("BET_MAX_ODDS", "12.0"))
 MIN_PROB = float(os.environ.get("BET_MIN_PROB", "45.0"))
-MIN_EDGE = float(os.environ.get("BET_MIN_EDGE", "1.0"))
-PICKS_PER_RUN = 3
+MIN_EDGE = float(os.environ.get("BET_MIN_EDGE", "0.0"))
+PICKS_PER_RUN = int(os.environ.get("BET_PICKS_PER_RUN", "5"))
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 STATE_FILE = "agent_daily_state.json"
 
-BLOCKED_BOOKMAKERS = [
-    "1xbet", "1x_bet", "1xbit", "melbet", "22bet", "mostbet", "parimatch",
-    "betwinner", "stake", "bovada", "draftkings", "fanduel", "betmgm",
-    "caesars", "pointsbet", "espnbet", "sportsbet", "tab", "neds",
-    "betfair_ex_eu", "betfair_ex_uk", "betfair_ex_au", "betfair_ex_us",
-    "smarkets", "matchbook", "betdaq"
-]
-
-ALLOWED_ETA_KEYWORDS = [
+# Vain tunnetut ETA-verovapaat bookkerit saa nimetä viestissä
+TAX_FREE_ETA_KEYWORDS = [
     "coolbet", "unibet", "betsson", "nordicbet", "betsafe", "leovegas",
     "marathonbet", "epicbet", "mrgreen", "mr_green", "paf", "veikkaus",
-    "williamhill_eu", "expekt", "rizk", "guts", "kambi"
+    "williamhill_eu", "expekt", "rizk", "guts"
 ]
 
 
@@ -53,12 +48,14 @@ def save_daily_state(state: dict) -> None:
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
-def is_allowed_eta(bm: dict) -> bool:
+def get_display_bookmaker_label(bm: dict) -> str:
     key = (bm.get("key") or "").lower()
-    title = (bm.get("title") or "").lower()
-    if any(b in key or b in title for b in BLOCKED_BOOKMAKERS):
-        return False
-    return any(k in key or k in title for k in ALLOWED_ETA_KEYWORDS)
+    title = (bm.get("title") or "").strip()
+    low_title = title.lower()
+    if any(k in key or k in low_title for k in TAX_FREE_ETA_KEYWORDS):
+        return f"{title} (ETA verovapaa)"
+    # Ei-ETA-bookkereita ei koskaan nimetä viestissä
+    return "ETA-verovapaa kasino"
 
 
 def is_same_day_local(commence_iso: str, today_str: str) -> bool:
@@ -78,24 +75,83 @@ def compute_stake(odds: float, prob_pct: float, bankroll: float, risk_mult: floa
     if b <= 0 or p <= 0 or p >= 1:
         return 0.0
     full_kelly = (b * p - (1.0 - p)) / b
-    if full_kelly <= 0:
-        return 0.0
-    raw = bankroll * full_kelly * risk_mult
+    stake_frac = full_kelly * risk_mult if full_kelly > 0 else 0.01
+    raw = bankroll * stake_frac
     capped = min(raw, bankroll * 0.05)
     return max(1.0, round(capped, 2))
 
 
-def fetch_upcoming_odds() -> list:
+def fetch_json(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "VITUIKSMAN-BETHELPER/1.3"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_all_sports() -> list:
+    url = f"https://api.the-odds-api.com/v4/sports/?{urllib.parse.urlencode({'apiKey': API_KEY})}"
+    data = fetch_json(url)
+    return data if isinstance(data, list) else []
+
+
+def fetch_odds_for_sport(sport_key: str) -> list:
     query = urllib.parse.urlencode({
-        "regions": "eu",
+        "regions": "eu,uk,us,au",
         "markets": "h2h",
         "oddsFormat": "decimal",
         "apiKey": API_KEY,
     })
-    url = f"https://api.the-odds-api.com/v4/sports/upcoming/odds/?{query}"
-    req = urllib.request.Request(url, headers={"User-Agent": "VITUIKSMAN-BETHELPER/1.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    url = f"https://api.the-odds-api.com/v4/sports/{sport_key}/odds/?{query}"
+    data = fetch_json(url)
+    return data if isinstance(data, list) else []
+
+
+def collect_all_available_events() -> list:
+    events = []
+    seen_ids = set()
+
+    # Haetaan ensin upcoming
+    try:
+        for ev in fetch_odds_for_sport("upcoming"):
+            eid = ev.get("id")
+            if eid and eid not in seen_ids:
+                seen_ids.add(eid)
+                events.append(ev)
+    except Exception as e:
+        print(f"Upcoming-haku epäonnistui: {e}")
+
+    # Haetaan kaikki aktiiviset ei-outright-lajit kiertäen ryhmittäin (max 8 lisälajia per ajo kiintiön suojaamiseksi)
+    try:
+        sports = fetch_all_sports()
+        active = [s for s in sports if s.get("active") and not s.get("has_outrights")]
+        by_group = {}
+        for s in active:
+            grp = s.get("group") or "Muut"
+            by_group.setdefault(grp, []).append(s.get("key"))
+
+        selected_keys = []
+        groups = list(by_group.keys())
+        idx = 0
+        while len(selected_keys) < 8 and any(by_group.values()):
+            g = groups[idx % len(groups)]
+            if by_group[g]:
+                k = by_group[g].pop(0)
+                if k and k != "upcoming" and k not in selected_keys:
+                    selected_keys.append(k)
+            idx += 1
+
+        for skey in selected_keys:
+            try:
+                for ev in fetch_odds_for_sport(skey):
+                    eid = ev.get("id")
+                    if eid and eid not in seen_ids:
+                        seen_ids.add(eid)
+                        events.append(ev)
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"Lajien haku epäonnistui: {e}")
+
+    return events
 
 
 def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
@@ -108,7 +164,7 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
         if not is_same_day_local(ev.get("commence_time", ""), today_str):
             continue
 
-        bms = [bm for bm in (ev.get("bookmakers") or []) if is_allowed_eta(bm)]
+        bms = ev.get("bookmakers") or []
         if not bms:
             continue
 
@@ -116,19 +172,20 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
         best_offer = {}
 
         for bm in bms:
+            bm_label = get_display_bookmaker_label(bm)
             for mkt in (bm.get("markets") or []):
                 if mkt.get("key") != "h2h":
                     continue
                 for out in (mkt.get("outcomes") or []):
                     name = out.get("name")
                     price = float(out.get("price") or 0)
-                    if not name or price <= 1.05 or price > 5.0:
+                    if not name or price < MIN_ODDS or price > MAX_ODDS:
                         continue
                     odds_map.setdefault(name, []).append(price)
                     if name not in best_offer or price > best_offer[name]["odds"]:
                         best_offer[name] = {
                             "odds": price,
-                            "bookmaker": f"{bm.get('title')} (ETA)",
+                            "bookmaker": bm_label,
                         }
 
         if len(odds_map) < 2:
@@ -140,7 +197,7 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
             continue
 
         match_label = f"{ev.get('away_team', 'Vieras')} - {ev.get('home_team', 'Koti')}"
-        league = ev.get("sport_title") or ev.get("sport_key") or "Urheilu"
+        sport_label = ev.get("sport_title") or ev.get("sport_key") or "Urheilu"
 
         for name, offer in best_offer.items():
             true_prob = round((implied[name] / total_imp) * 100.0, 1)
@@ -151,7 +208,7 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
             stake = compute_stake(offer["odds"], true_prob, BANKROLL, RISK_MULTIPLIER)
             item = {
                 "event_id": ev_id,
-                "league": league,
+                "league": sport_label,
                 "match": match_label,
                 "selection": f"{name} voittaa",
                 "bookmaker": offer["bookmaker"],
@@ -164,8 +221,29 @@ def build_daily_picks(events: list, today_str: str, sent_ids: set) -> list:
             if ev_id not in candidates_by_event or item["edge_pct"] > candidates_by_event[ev_id]["edge_pct"]:
                 candidates_by_event[ev_id] = item
 
-    ranked = sorted(candidates_by_event.values(), key=lambda x: x["edge_pct"], reverse=True)
-    return ranked[:PICKS_PER_RUN]
+    all_cands = sorted(candidates_by_event.values(), key=lambda x: x["edge_pct"], reverse=True)
+    picked = []
+    used_events = set()
+    used_leagues = set()
+
+    # Ensin mahdollisimman monta eri lajia
+    for c in all_cands:
+        if len(picked) >= PICKS_PER_RUN:
+            break
+        if c["league"] not in used_leagues and c["event_id"] not in used_events:
+            picked.append(c)
+            used_leagues.add(c["league"])
+            used_events.add(c["event_id"])
+
+    # Täydennetään viiteen parhailla jäljellä olevilla saman päivän kohteilla
+    for c in all_cands:
+        if len(picked) >= PICKS_PER_RUN:
+            break
+        if c["event_id"] not in used_events:
+            picked.append(c)
+            used_events.add(c["event_id"])
+
+    return picked
 
 
 def format_message(picks: list, now_local: datetime) -> str:
@@ -174,12 +252,12 @@ def format_message(picks: list, now_local: datetime) -> str:
     if not picks:
         return (
             f"VITUIKSMÄN -BETHELPER ({today_label} klo {slot_label})\n"
-            f"Tälle erälle ei löytynyt uusia ehtojen mukaisia ETA-matseja."
+            f"Tälle 2h erälle ei löytynyt uusia saman päivän kohteita (kerroin {MIN_ODDS:.2f}+, todnäk {MIN_PROB:.0f}%+)."
         )
 
     lines = [
         f"VITUIKSMÄN -BETHELPER ({today_label} klo {slot_label})",
-        f"Päivän erä – {len(picks)} uutta matsia (ETA verovapaa):",
+        f"2h erä – {len(picks)} kohdetta (kerroin {MIN_ODDS:.2f}+, todnäk {MIN_PROB:.0f}%+):",
         ""
     ]
 
@@ -198,14 +276,17 @@ def send_telegram(text: str) -> None:
         print(text)
         return
 
+    chat_ids = [c.strip() for c in TELEGRAM_CHAT_ID.split(",") if c.strip()]
     endpoint = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
-    payload = urllib.parse.urlencode({
-        "chat_id": TELEGRAM_CHAT_ID,
-        "text": text,
-    }).encode("utf-8")
-    req = urllib.request.Request(endpoint, data=payload, method="POST")
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        resp.read()
+
+    for cid in chat_ids:
+        payload = urllib.parse.urlencode({
+            "chat_id": cid,
+            "text": text,
+        }).encode("utf-8")
+        req = urllib.request.Request(endpoint, data=payload, method="POST")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp.read()
 
 
 def main() -> None:
@@ -214,7 +295,7 @@ def main() -> None:
     state = load_daily_state(today_str)
     sent_set = set(state["sent_event_ids"])
 
-    events = fetch_upcoming_odds()
+    events = collect_all_available_events()
     picks = build_daily_picks(events, today_str, sent_set)
 
     msg = format_message(picks, now_local)
