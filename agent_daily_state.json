@@ -1,4 +1,9 @@
 {
-  "date": "2026-12-31",
-  "sent_event_ids": []
+  "date": "2027-01-01",
+  "sent_event_ids": [
+    "8386eafcfc62cb6e60386959f46f5e3d",
+    "aa1a39750791476276d57f6cd5288932",
+    "efea37119b47c9fcab3f8bf10e977e57",
+    "9dfb5b69ecad99c290f8333f483273f7"
+  ]
 }
